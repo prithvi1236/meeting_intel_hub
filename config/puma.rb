@@ -27,6 +27,16 @@
 threads_count = ENV.fetch("RAILS_MAX_THREADS", 3)
 threads threads_count, threads_count
 
+# Run in single mode (workers 0) unless PUMA_WORKERS explicitly asks for cluster mode.
+#
+# We deliberately do NOT read WEB_CONCURRENCY: Render auto-sets it (>= 1) at runtime for
+# newer Ruby services, which silently switches Puma 7 into cluster mode. That forks web
+# workers that each open their own Active Record pools (primary/cache/queue/cable), and
+# the Solid Queue supervisor then boots in the cluster master as the *last* process to
+# connect — with a pooled Supabase DATABASE_URL (session-mode pooler caps clients at
+# pool_size, ~15) it can fail `PG::Connection.new` and crash the whole deploy.
+workers Integer(ENV.fetch("PUMA_WORKERS", 0))
+
 # Specifies the `port` that Puma will listen on to receive requests; default is 3000.
 port ENV.fetch("PORT", 3000)
 

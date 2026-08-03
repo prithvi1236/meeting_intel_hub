@@ -12,6 +12,10 @@
 #
 # Do not use Supabase "direct" (db.*.supabase.co:5432) for Render builds — IPv6 is often unreachable.
 # Use the pooler DATABASE_URL; set pooler to Session mode in Supabase if migrations fail.
+#
+# Note: Render auto-sets WEB_CONCURRENCY at runtime for newer Ruby services. config/puma.rb
+# ignores it and uses PUMA_WORKERS (default 0 = single mode) so Puma does not fork extra web
+# workers that exhaust the Supabase pooler's client limit before Solid Queue connects.
 
 services:
   - type: web

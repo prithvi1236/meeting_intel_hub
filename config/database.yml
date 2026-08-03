@@ -106,6 +106,10 @@ production:
   queue:
     <<: *primary_production
     migrations_paths: db/queue_migrate
+    # Solid Queue runs inside Puma (async mode): its worker threads, dispatcher and
+    # scheduler share this pool with web threads enqueuing jobs. The default pool
+    # (= RAILS_MAX_THREADS) is too small and causes ConnectionTimeoutError under load.
+    pool: <%= ENV.fetch("RAILS_MAX_THREADS", 3).to_i + 5 %>
   cable:
     <<: *primary_production
     migrations_paths: db/cable_migrate
